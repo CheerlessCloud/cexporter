@@ -13,6 +13,10 @@ var (
 )
 
 func refreshUnactualMetricsList() {
+	labelsToDeleteMutex.Lock()
+	defer labelsToDeleteMutex.Unlock()
+	rememberedMetricLabelsMutex.RLock()
+	defer rememberedMetricLabelsMutex.RUnlock()
 	labelsToDelete = make(map[string]prometheus.Labels)
 	for key, value := range rememberedMetricLabels {
 		labelsToDelete[key] = value
@@ -20,6 +24,10 @@ func refreshUnactualMetricsList() {
 }
 
 func flushUnactualMetrics() {
+	labelsToDeleteMutex.Lock()
+	defer labelsToDeleteMutex.Unlock()
+	rememberedMetricLabelsMutex.Lock()
+	defer rememberedMetricLabelsMutex.Unlock()
 	for key, labels := range labelsToDelete {
 		cpuUsageRatio.Delete(labels)
 		memoryUsageRatio.Delete(labels)
